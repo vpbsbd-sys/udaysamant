@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>लोकअदालत - जनसेवा पोर्टल</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #1a5276; --accent: #27ae60; --blue: #3498db; --bg: #f0f4f8; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding-bottom: 50px; }
+        .header { background: white; padding: 20px; text-align: center; border-bottom: 5px solid #d4ac0d; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .mla-img { width: 110px; height: 110px; border-radius: 50%; border: 3px solid var(--primary); object-fit: cover; margin-bottom: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .header h1 { margin: 0; color: var(--primary); font-size: 28px; letter-spacing: 1px; }
+        .header p { color: #64748b; margin: 5px 0; font-weight: 500; }
+        .form-card { max-width: 550px; margin: 25px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .form-group { margin-bottom: 20px; position: relative; }
+        label { display: block; font-weight: 700; font-size: 13px; color: var(--primary); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
+        input, select, textarea { width: 100%; padding: 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; background: #fff; box-sizing: border-box; outline: none; transition: 0.3s; }
+        input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1); }
+        .mic-icon { position: absolute; right: 15px; top: 38px; color: #94a3b8; font-size: 18px; cursor: pointer; }
+        .btn-row { display: flex; gap: 15px; margin-top: 30px; }
+        .btn { flex: 1; padding: 16px; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; color: white; transition: 0.2s; }
+        .btn-save { background: var(--accent); }
+        .btn-fetch { background: var(--blue); text-decoration: none; }
+        .btn:disabled { background: #ccc; cursor: not-allowed; }
+        #subCategoryGroup { display: none; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <img src="udaysamant.png" class="mla-img" alt="MLA Photo">
+        <h1>लोकअदालत (LOKADALAT)</h1>
+        <p>जनसेवेसाठी समर्पित पोर्टल</p>
+    </div>
+
+    <div class="form-card">
+        <form id="lokadalatForm">
+            <div class="form-group">
+                <label><i class="fas fa-calendar-alt"></i> भेटीची तारीख (Visit Date)</label>
+                <input type="date" name="visit_date" id="visit_date" required>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> नागरिकाचे पूर्ण नाव (Full Name)</label>
+                <input type="text" name="name" placeholder="तुमचे पूर्ण नाव लिहा" required>
+                <i class="fas fa-microphone mic-icon"></i>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-phone"></i> नागरिकाचा भ्रमणध्वनी (Mobile Number)</label>
+                <input type="tel" name="mobile" placeholder="तुमचा १० अंकी मोबाईल नंबर लिहा" pattern="[0-9]{10}" maxlength="10" required>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-list"></i> कामाचा विभाग (Main Category)</label>
+                <select name="category" id="mainCategory" required onchange="updateSubCategories()">
+                    <option value="">-- विभाग निवडा --</option>
+                    <option value="पाणीपुरवठा व स्वच्छता">१. पाणीपुरवठा व स्वच्छता</option>
+                    <option value="रस्ते व वाहतूक">२. रस्ते व वाहतूक</option>
+                    <option value="वीज समस्या">३. वीज व वीजबिल समस्या</option>
+                    <option value="शेती समस्या">४. शेती व शेतकरी समस्या</option>
+                    <option value="आरोग्य सेवा">५. आरोग्य सेवा</option>
+                    <option value="शिक्षण">६. शिक्षण</option>
+                    <option value="रोजगार">७. रोजगार व उद्योग</option>
+                    <option value="सामाजिक समस्या">८. सामाजिक व वैयक्तिक समस्या</option>
+                    <option value="कायदा व्यवस्था">९. कायदा व सुव्यवस्था</option>
+                    <option value="नागरी सुविधा">१०. नागरी सुविधा (शहर भाग)</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="subCategoryGroup">
+                <label><i class="fas fa-info-circle"></i> तक्रारीचा प्रकार (Specific Problem)</label>
+                <select name="sub_category" id="subCategory" required></select>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-comment-dots"></i> अधिक माहिती (Additional Notes)</label>
+                <textarea name="notes" rows="3" placeholder="इतर काही माहिती असल्यास येथे लिहा..."></textarea>
+                <i class="fas fa-microphone mic-icon" style="top: 45px;"></i>
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" id="submitBtn" class="btn btn-save">Save <i class="fas fa-cloud"></i></button>
+                <button type="button" class="btn btn-fetch" onclick="window.location.reload();">Refresh <i class="fas fa-sync"></i></button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // REPLACE THIS WITH YOUR GOOGLE SCRIPT URL
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOSsijdjp79U-XLQUu9kQvMISHi_uS257DSxH3HUpub8vXk1-SnHRhrnLii5AvBhQ/exec';
+
+        const issueData = {
+            "पाणीपुरवठा व स्वच्छता": ["पिण्याच्या पाण्याची तीव्र टंचाई", "नळाला नियमित पाणी येत नाही", "पाणी गढूळ/दूषित येते", "नवीन विहीर/बोअरवेलची गरज", "पाण्याच्या टाकीची दुरुस्ती", "कचऱ्याचा प्रॉब्लेम", "गटार तुंबलेले आहेत", "सार्वजनिक शौचालय गरज"],
+            "रस्ते व वाहतूक": ["रस्ते खड्डेमय", "नवीन रस्ता डांबरीकरण", "गावात बससेवा सुरू करणे", "बसथांब्याची सोय", "पुलाची दुरुस्ती", "स्ट्रीटलाईट बसवणे/दुरुस्त करणे", "ट्रॅफिक समस्या"],
+            "वीज समस्या": ["वारंवार वीज खंडित", "ट्रान्सफॉर्मर जळालेला", "नवीन वीज जोडणी", "वीजबिल जास्त येणे", "शेतीसाठी पुरेशी वीज"],
+            "शेती समस्या": ["पिक विम्याची रक्कम", "पीक नुकसान भरपाई", "खत व बियाण्यांची कमतरता", "सिंचन प्रकल्प", "शेततळे मंजूर करणे", "वीजपंप अनुदान"],
+            "आरोग्य सेवा": ["आरोग्य केंद्रात डॉक्टर नाहीत", "औषधांचा तुटवडा", "नवीन दवाखाना", "रुग्णवाहिका उपलब्ध नाही", "आरोग्य योजना लाभ"],
+            "शिक्षण": ["शिक्षकांची कमतरता", "शाळेची इमारत दुरुस्ती", "नवीन वर्गखोली", "विद्यार्थी शिष्यवृत्ती", "डिजिटल शिक्षण साधने"],
+            "रोजगार": ["तरुणांना नोकरी संधी", "MIDC मध्ये रोजगार", "स्वयंरोजगार कर्ज", "महिला बचत गट आर्थिक मदत", "नवीन उद्योग परवानगी"],
+            "सामाजिक समस्या": ["घरकुल योजना", "जेष्ठ नागरिक पेन्शन", "अपंग व्यक्तीस मदत", "जातीचा/उत्पन्न दाखला", "शासकीय कागदपत्रे प्रलंबित"],
+            "कायदा व्यवस्था": ["चोरी/गुन्हेगारी वाढली", "पोलीस ठाण्याची गरज", "अवैध दारू विक्री", "जमीन वाद"],
+            "नागरी सुविधा": ["पथदिवे बंद आहेत", "पावसाळ्यात पाणी साचते", "उद्यानाची देखभाल", "ड्रेनेज लाईन टाकावी", "अतिक्रमण हटावावे"]
+        };
+
+        function updateSubCategories() {
+            const mainCat = document.getElementById('mainCategory').value;
+            const subCatGroup = document.getElementById('subCategoryGroup');
+            const subCatSelect = document.getElementById('subCategory');
+            if (mainCat && issueData[mainCat]) {
+                subCatSelect.innerHTML = '<option value="">-- समस्या निवडा --</option>';
+                issueData[mainCat].forEach(issue => {
+                    let opt = document.createElement('option');
+                    opt.value = issue; opt.textContent = issue;
+                    subCatSelect.appendChild(opt);
+                });
+                subCatGroup.style.display = 'block';
+            } else { subCatGroup.style.display = 'none'; }
+        }
+
+        document.getElementById('visit_date').valueAsDate = new Date();
+
+        const form = document.getElementById('lokadalatForm');
+        const btn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            btn.disabled = true;
+            btn.innerHTML = "Saving... <i class='fas fa-spinner fa-spin'></i>";
+
+            const formData = new FormData(form);
+            fetch(SCRIPT_URL, { method: 'POST', body: formData })
+            .then(response => {
+                alert("माहिती यशस्वीपणे जतन झाली!");
+                form.reset();
+                document.getElementById('subCategoryGroup').style.display = 'none';
+                document.getElementById('visit_date').valueAsDate = new Date();
+            })
+            .catch(error => alert("Error: माहिती जतन होऊ शकली नाही."))
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = "Save <i class='fas fa-cloud'></i>";
+            });
+        });
+    </script>
+</body>
+</html>
